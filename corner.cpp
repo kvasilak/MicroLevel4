@@ -58,7 +58,7 @@ void CCorner::Event( int evt)
   {
     case CornerStateHold:
     {
-      Serial.println("hold->");
+      Serial.print("hold->");
       if(evt == UpEvent) //only two buttons Up and down
       {
         Serial.println("fill");

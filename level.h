@@ -24,6 +24,7 @@ class CLevel
     enum LevelEvents_e{
       EvtButtonPressed,
       EvtButtonReleased,
+      EvtNoEvent
       //LevelEventTimer
     };
 
@@ -45,6 +46,7 @@ class CLevel
     //void SetState(CornerStates_e state);
 
     void Event( CLevel::Buttons_e btn, CLevel::LevelEvents_e evt);
+    void Run(void);
 
   private:
 
@@ -63,6 +65,8 @@ class CLevel
     void BtnHndlerRR(CLevel::LevelEvents_e evt);
 
     CLevel::BtnPressType_e PressType(uint32_t start, uint32_t end);
+    CLevel::LevelEvents_e ThisEvent;
+    CLevel::Buttons_e ThisBtn;
     
 };
 #endif

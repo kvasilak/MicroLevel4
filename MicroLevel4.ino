@@ -152,46 +152,63 @@ void setup()
   // pinMode(LED1_PIN, OUTPUT);
   // pinMode(LED2_PIN, OUTPUT);   
 
-   attachInterrupt(digitalPinToInterrupt(BUTTON1_PIN), Btn1IRQ, FALLING);  
-   attachInterrupt(digitalPinToInterrupt(BUTTON2_PIN), Btn2IRQ, FALLING); 
+   attachInterrupt(digitalPinToInterrupt(BUTTON1_PIN), Btn1IRQ, CHANGE);  
+   attachInterrupt(digitalPinToInterrupt(BUTTON2_PIN), Btn2IRQ, CHANGE); 
 }
 
 //LF up button
 void Btn1IRQ()
 {
-  if(millis() - Btn1Debounce > 100)
+  if( digitalRead(BUTTON1_PIN) == 0)
   {
+    if(millis() - Btn1Debounce > 100)
+    {
+      Btn1Debounce = millis();
+      Leveler.Event(CLevel::BtnLF, CLevel::EvtButtonPressed);
+    }
+  }
+  else
+  {
+    Leveler.Event(CLevel::BtnLF, CLevel::EvtButtonReleased);
     Btn1Debounce = millis();
-    Leveler.Event(CLevel::BtnLF, CLevel::EvtButtonPressed);
-    Serial.println("Button 1 pressed");
   }
 }
 
 //LF down button
 void Btn2IRQ()
 {
-  if(millis() - Btn2Debounce > 100)
+  if( digitalRead(BUTTON2_PIN) == 0)
   {
+    if(millis() - Btn2Debounce > 100)
+    {
+      Btn2Debounce = millis();
+      Leveler.Event(CLevel::BtnLF, CLevel::EvtButtonPressed);
+    }
+  }
+  else
+  { //need to debounce release too
+    Leveler.Event(CLevel::BtnRF, CLevel::EvtButtonReleased);
     Btn2Debounce = millis();
-    Leveler.Event(CLevel::BtnRF, CLevel::EvtButtonPressed);
-    Serial.println("Button 2 pressed");
   }
 }
 
 void loop() 
 {
-  int SensorZero = analogRead(A0);
-  int SensorOne = analogRead(A1);
+
+  Leveler.Run(); //run the state machine
+
+  // int SensorZero = analogRead(A0);
+  // int SensorOne = analogRead(A1);
 
   // print out the value you read:
-  Serial.print("A0: ");
-  Serial.print(SensorZero);
-  Serial.print(", A1: ");
-  Serial.println(SensorOne);
+  // Serial.print("A0: ");
+  // Serial.print(SensorZero);
+  // Serial.print(", A1: ");
+  // Serial.println(SensorOne);
   //Serial.println();
 
 
-  delay(500);  // delay in between reads for stability
+  //delay(500);  // delay in between reads for stability
 
 // static uint16_t count = 0;
 //   //buttons are interrupt driven

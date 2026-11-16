@@ -9,7 +9,8 @@
 #define LONGPRESSTIME 3000
 #define BtnRepeatTime 100
 
-CLevel::CLevel()
+CLevel::CLevel():
+LevelState(LevelStateManual)
 {}
 
 void CLevel::Setup(CCorner *lf, CCorner *rf, CCorner *lr, CCorner *rr)
@@ -60,13 +61,15 @@ void CLevel::BtnHndlerLF(CLevel::LevelEvents_e evt)
 {
   static uint32_t StartPress;
 
+Serial.println("BtnHndlerLF");
   switch(evt)
   {
     case EvtButtonPressed: 
     {
-      //don't reset time on a bounce
+      //
       if( (millis() - StartPress) > BtnRepeatTime)
       {
+        Serial.println("EvtButtonPressed");
         StartPress = millis();
       }
     }
@@ -74,105 +77,141 @@ void CLevel::BtnHndlerLF(CLevel::LevelEvents_e evt)
 
     case EvtButtonReleased:
     {
+      Serial.println("EvtButtonReleased");
       LF->Event(PressType(StartPress, millis()) );
     }
     break;
+
+    case CLevel::EvtNoEvent:  break;
   }
 }
 
 void CLevel::BtnHndlerRF(CLevel::LevelEvents_e evt)
 {
+  Serial.println("BtnHndlerRF");
   switch(evt)
   {
     case CLevel::EvtButtonPressed: 
     {
       
     }
+    break;
+
     case CLevel::EvtButtonReleased:
     {
 
     }
+    break;
+
+    case CLevel::EvtNoEvent:  break;
   }
 }
 
 void CLevel::BtnHndlerLR(CLevel::LevelEvents_e evt)
 {
+  Serial.println("BtnHndlerLR");
   switch(evt)
   {
     case CLevel::EvtButtonPressed: 
     {
       
     }
+    break;
+
     case CLevel::EvtButtonReleased:
     {
 
     }
+    break;
+
+    case CLevel::EvtNoEvent:  break;
   }
 }
 
 void CLevel::BtnHndlerRR(CLevel::LevelEvents_e evt)
 {
+  Serial.println("BtnHndlerRR");
   switch(evt)
   {
     case CLevel::EvtButtonPressed: 
     {
       
     }
+    break;
+
     case CLevel::EvtButtonReleased:
     {
 
     }
+    break;
+
+    case CLevel::EvtNoEvent:  break;
   }
 }
 
-void CLevel::Event( CLevel::Buttons_e btn, CLevel::LevelEvents_e evt)
+void CLevel::Event( CLevel::Buttons_e btn, CLevel::LevelEvents_e evt) 
 {
-  switch(LevelState)
+  //save event
+  ThisEvent = evt;
+  ThisBtn = btn;
+}
+
+void CLevel::Run(void)
+{
+  if(ThisEvent != EvtNoEvent)
   {
-    case CLevel::LevelStateManual:
+    switch(LevelState)
     {
-      switch(btn)
+      case CLevel::LevelStateManual:
       {
-        case CLevel::BtnLF:
+        Serial.println("LevelStateManual");
+        switch(ThisBtn)
         {
-          BtnHndlerLF(evt);
-        }
-        break;
+          case CLevel::BtnLF:
+          {
+            BtnHndlerLF(ThisEvent);
+          }
+          break;
 
-        case CLevel::BtnRF:
-        {
-          BtnHndlerRF(evt);
-        }
-        break;
+          case CLevel::BtnRF:
+          {
+            BtnHndlerRF(ThisEvent);
+          }
+          break;
 
-        case CLevel::BtnLR:
-        {
-          BtnHndlerLR(evt);
-        }
-        break;
+          case CLevel::BtnLR:
+          {
+            BtnHndlerLR(ThisEvent);
+          }
+          break;
 
-        case CLevel::BtnRR:
-        {
-          BtnHndlerRR(evt);
-        }
-        break;
+          case CLevel::BtnRR:
+          {
+            BtnHndlerRR(ThisEvent);
+          }
+          break;
 
-        case CLevel::BtnAuto:
-        {
-          BtnHndlerRR(evt);
-        }
-        break;
-      } 
-    }
-    break;
-
-    case CLevel::LevelStateAuto:
-    {
-      if(btn == CLevel::BtnAuto) 
-      {
-        SetState(CLevel::LevelStateManual);
+          case CLevel::BtnAuto:
+          {
+            BtnHndlerRR(ThisEvent);
+          }
+          break;
+        } 
       }
+      break;
+
+      case CLevel::LevelStateAuto:
+      {
+        Serial.println("LevelStateAuto");
+
+        if(ThisBtn == CLevel::BtnAuto) 
+        {
+          SetState(CLevel::LevelStateManual);
+        }
+      }
+      break;
     }
-    break;
+
+    ThisEvent = EvtNoEvent;
   }
 }
