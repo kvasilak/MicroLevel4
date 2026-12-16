@@ -100,8 +100,8 @@ Main state machine
  CLevel Leveler;
 
 
-const int BUTTON1_PIN = 2; // Button connected to pin 2
-const int BUTTON2_PIN = 3; // Button connected to pin 3
+const int BUTTONLRU_PIN = 2; // Left Rear Up Button connected to pin 2
+const int BUTTONLRD_PIN = 3; // Left rear Down Button connected to pin 3
 
 
 // Variables for button state tracking
@@ -113,8 +113,11 @@ unsigned long lastDebounceTime = 0;
 unsigned long debounceDelay = 50;    // milliseconds
 
 volatile bool buttonPressed = false;
-volatile unsigned long Btn1Debounce = 0;
-volatile unsigned long Btn2Debounce = 0;
+// volatile unsigned long BtnLRU_Debounce = 0;
+// volatile unsigned long BtnLRD_Debounce = 0;
+
+// volatile unsigned long BtnRRU_Debounce = 0;
+// volatile unsigned long BtnRRD_Debounce = 0;
 
 void setup() 
 {
@@ -122,7 +125,7 @@ void setup()
 
   Serial.begin(115200);
 
-  Serial.print("MicroLevel Four Start\n");
+  Serial.println("MicroLevel Four Start");
 
   LedLF.Setup(lED_LF_UP, lED_LF_DOWN);
   LedRF.Setup(lED_RF_UP, lED_RF_DOWN);
@@ -135,7 +138,7 @@ void setup()
   SolRR.Setup(SOL_RR_UP, SOL_RR_DOWN);
 
 // //attach evrything to each corner
-  CornerLF.Setup( &LedLF, &SolLF);
+  CornerLF.Setup(&LedLF, &SolLF);
   CornerRF.Setup(&LedRF, &SolRF);
   CornerLR.Setup(&LedLR, &SolLR);
   CornerRR.Setup(&LedRR, &SolRR);
@@ -143,8 +146,8 @@ void setup()
   Leveler.Setup( &CornerLF, &CornerRF, &CornerLR, &CornerRR);
 
 
-   pinMode(BUTTON1_PIN, INPUT_PULLUP); // Use internal pull-up resistor
-   pinMode(BUTTON2_PIN, INPUT_PULLUP); // Use internal pull-up resistor
+   pinMode(BUTTONLRU_PIN, INPUT_PULLUP); // Use internal pull-up resistor
+   pinMode(BUTTONLRD_PIN, INPUT_PULLUP); // Use internal pull-up resistor
 
   // pinMode(LED1_PIN, INPUT_PULLUP);
   // pinMode(LED2_PIN, INPUT_PULLUP);
@@ -152,43 +155,61 @@ void setup()
   // pinMode(LED1_PIN, OUTPUT);
   // pinMode(LED2_PIN, OUTPUT);   
 
-   attachInterrupt(digitalPinToInterrupt(BUTTON1_PIN), Btn1IRQ, CHANGE);  
-   attachInterrupt(digitalPinToInterrupt(BUTTON2_PIN), Btn2IRQ, CHANGE); 
+   attachInterrupt(digitalPinToInterrupt(BUTTONLRU_PIN), BtnLRU_IRQ, CHANGE);  
+   attachInterrupt(digitalPinToInterrupt(BUTTONLRD_PIN), BtnLRD_IRQ, CHANGE); 
 }
 
-//LF up button
-void Btn1IRQ()
+//LEFT Rear Up button
+void BtnLRU_IRQ()
 {
-  if( digitalRead(BUTTON1_PIN) == 0)
+  static unsigned long debounce = 0;
+
+  //Serial.println("BtnLRU_IRQ");
+  if( digitalRead(BUTTONLRU_PIN) == 0)
   {
-    if(millis() - Btn1Debounce > 100)
+    if(millis() - debounce > 20)
     {
-      Btn1Debounce = millis();
-      Leveler.Event(CLevel::BtnLF, CLevel::EvtButtonPressed);
+      //Serial.println("LRU Down");
+      debounce = millis();
+      Leveler.Event(CLevel::BtnLRU, CLevel::EvtButtonPressed);
     }
   }
   else
   {
-    Leveler.Event(CLevel::BtnLF, CLevel::EvtButtonReleased);
-    Btn1Debounce = millis();
+    if(millis() - debounce > 20)
+    {
+      //Serial.println("LRU Up");
+      debounce = millis();
+      Leveler.Event(CLevel::BtnLRU, CLevel::EvtButtonReleased);
+    }
   }
 }
 
-//LF down button
-void Btn2IRQ()
+//Left Rear Down button
+void BtnLRD_IRQ()
 {
-  if( digitalRead(BUTTON2_PIN) == 0)
+  static unsigned long debounce = 0;
+
+  //Serial.print("BtnLRD_IRQ: ");
+
+  if( digitalRead(BUTTONLRD_PIN) == 0)
   {
-    if(millis() - Btn2Debounce > 100)
+    if(millis() - debounce > 20)
     {
-      Btn2Debounce = millis();
-      Leveler.Event(CLevel::BtnLF, CLevel::EvtButtonPressed);
+      //Serial.println("LRD Down");
+      debounce = millis();
+      Leveler.Event(CLevel::BtnLRD, CLevel::EvtButtonPressed);
     }
   }
   else
-  { //need to debounce release too
-    Leveler.Event(CLevel::BtnRF, CLevel::EvtButtonReleased);
-    Btn2Debounce = millis();
+  { 
+    if(millis() - debounce > 20)
+    {
+      //Serial.println("LRD Up");
+      debounce = millis();
+
+      Leveler.Event(CLevel::BtnLRD, CLevel::EvtButtonReleased);
+    }
   }
 }
 

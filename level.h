@@ -29,10 +29,10 @@ class CLevel
     };
 
     enum Buttons_e{
-      BtnLF,
-      BtnRF,
-      BtnLR,
-      BtnRR,
+      BtnLRU,
+      BtnLRD,
+      BtnRRU,
+      BtnRRD,
       BtnAuto
     };
 
@@ -59,10 +59,10 @@ class CLevel
     CCorner *LR;
     CCorner *RR;
 
-    void BtnHndlerLF(CLevel::LevelEvents_e evt);
-    void BtnHndlerRF(CLevel::LevelEvents_e evt);
-    void BtnHndlerLR(CLevel::LevelEvents_e evt);
-    void BtnHndlerRR(CLevel::LevelEvents_e evt);
+    void BtnHndlerLRU(CLevel::LevelEvents_e evt);
+    void BtnHndlerLRD(CLevel::LevelEvents_e evt);
+    void BtnHndlerRRU(CLevel::LevelEvents_e evt);
+    void BtnHndlerRRD(CLevel::LevelEvents_e evt);
 
     CLevel::BtnPressType_e PressType(uint32_t start, uint32_t end);
     CLevel::LevelEvents_e ThisEvent;

@@ -23,7 +23,8 @@
 #include "cornersolenoid.h"
 #include "cornerleds.h"
 
-CCorner::CCorner()
+CCorner::CCorner() :
+CornerState(CornerStateHold)
 {}
 
 void CCorner::Setup( CCornerLeds *led, CCornerSolenoid *sol)

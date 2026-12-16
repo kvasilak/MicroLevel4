@@ -57,11 +57,11 @@ CLevel::BtnPressType_e CLevel::PressType(uint32_t start, uint32_t end)
 //If <20ms ignore
 //else if < 3 seconds short press event
 //if > 3 seconds, long press
-void CLevel::BtnHndlerLF(CLevel::LevelEvents_e evt)
+void CLevel::BtnHndlerLRU(CLevel::LevelEvents_e evt)
 {
   static uint32_t StartPress;
 
-Serial.println("BtnHndlerLF");
+  Serial.println("BtnHndlerLRU");
   switch(evt)
   {
     case EvtButtonPressed: 
@@ -86,9 +86,30 @@ Serial.println("BtnHndlerLF");
   }
 }
 
-void CLevel::BtnHndlerRF(CLevel::LevelEvents_e evt)
+void CLevel::BtnHndlerLRD(CLevel::LevelEvents_e evt)
 {
-  Serial.println("BtnHndlerRF");
+  Serial.println("BtnHndlerLRD");
+  switch(evt)
+  {
+    case CLevel::EvtButtonPressed: 
+    {
+      Serial.println("EvtButtonPressed");
+    }
+    break;
+
+    case CLevel::EvtButtonReleased:
+    {
+      Serial.println("EvtButtonReleased");
+    }
+    break;
+
+    case CLevel::EvtNoEvent:  break;
+  }
+}
+
+void CLevel::BtnHndlerRRU(CLevel::LevelEvents_e evt)
+{
+  Serial.println("BtnHndlerRRU");
   switch(evt)
   {
     case CLevel::EvtButtonPressed: 
@@ -107,30 +128,9 @@ void CLevel::BtnHndlerRF(CLevel::LevelEvents_e evt)
   }
 }
 
-void CLevel::BtnHndlerLR(CLevel::LevelEvents_e evt)
+void CLevel::BtnHndlerRRD(CLevel::LevelEvents_e evt)
 {
-  Serial.println("BtnHndlerLR");
-  switch(evt)
-  {
-    case CLevel::EvtButtonPressed: 
-    {
-      
-    }
-    break;
-
-    case CLevel::EvtButtonReleased:
-    {
-
-    }
-    break;
-
-    case CLevel::EvtNoEvent:  break;
-  }
-}
-
-void CLevel::BtnHndlerRR(CLevel::LevelEvents_e evt)
-{
-  Serial.println("BtnHndlerRR");
+  Serial.println("BtnHndlerRRD");
   switch(evt)
   {
     case CLevel::EvtButtonPressed: 
@@ -167,35 +167,35 @@ void CLevel::Run(void)
         Serial.println("LevelStateManual");
         switch(ThisBtn)
         {
-          case CLevel::BtnLF:
+          case CLevel::BtnLRU:
           {
-            BtnHndlerLF(ThisEvent);
+            BtnHndlerLRU(ThisEvent);
           }
           break;
 
-          case CLevel::BtnRF:
+          case CLevel::BtnLRD:
           {
-            BtnHndlerRF(ThisEvent);
+            BtnHndlerLRD(ThisEvent);
           }
           break;
 
-          case CLevel::BtnLR:
+          case CLevel::BtnRRU:
           {
-            BtnHndlerLR(ThisEvent);
+            BtnHndlerRRU(ThisEvent);
           }
           break;
 
-          case CLevel::BtnRR:
+          case CLevel::BtnRRD:
           {
-            BtnHndlerRR(ThisEvent);
+            BtnHndlerRRD(ThisEvent);
           }
           break;
 
-          case CLevel::BtnAuto:
-          {
-            BtnHndlerRR(ThisEvent);
-          }
-          break;
+          // case CLevel::BtnAuto:
+          // {
+          //   BtnHndlerRR(ThisEvent);
+          // }
+          // break;
         } 
       }
       break;
